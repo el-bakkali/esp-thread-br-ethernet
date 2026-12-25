@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [build.py, sdkconfig.ethernet, upstream.json, "site/**", .github/workflows/release.yml]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays: build only if Espressif's code changed
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+      upstream: ${{ steps.check.outputs.upstream }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          pinned=$(jq -r .esp_thread_br upstream.json)
+          latest=$pinned
+          if [ "$EVENT" = schedule ]; then
+            latest=$(git ls-remote https://github.com/espressif/esp-thread-br.git refs/heads/main | cut -f1)
+          fi
+          build=true
+          if [ "$EVENT" = schedule ] && [ "$latest" = "$pinned" ]; then build=false; fi
+          echo "upstream=$latest" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    container: espressif/idf:v6.1.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the Espressif code
+        env:
+          UPSTREAM: ${{ needs.check.outputs.upstream }}
+        run: |
+          python3 -c 'import json, os, pathlib
+          path = pathlib.Path("upstream.json")
+          pins = json.loads(path.read_text())
+          pins["esp_thread_br"] = os.environ["UPSTREAM"]
+          path.write_text(json.dumps(pins, indent=2) + "\n")'
+      - name: Build
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          python build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            dist/
+            upstream.json
+
+  publish:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM: ${{ needs.check.outputs.upstream }}
+        run: |
+          gh release create "build-${{ github.run_number }}-${UPSTREAM:0:8}" dist/* \
+            --target "$GITHUB_SHA" \
+            --title "Build ${{ github.run_number }} (esp-thread-br ${UPSTREAM:0:8})" \
+            --notes "Espressif code: https://github.com/espressif/esp-thread-br/commit/$UPSTREAM
+          Built automatically. A new build is untested until someone installs it.
+          thread-br-ethernet-full.bin erases all settings. To keep your Thread network, update from the install page."
+      - run: cp dist/* site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v4
+      - name: Record the released Espressif version
+        run: |
+          if ! git diff --quiet upstream.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: update to the newest esp-thread-br code" upstream.json
+            git push
+          fi
