@@ -82,7 +82,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           UPSTREAM: ${{ needs.check.outputs.upstream }}
         run: |
-          gh release create "build-${{ github.run_number }}-${UPSTREAM:0:8}" dist/* \
+          tag="build-${{ github.run_number }}-${UPSTREAM:0:8}"
+          gh release view "$tag" > /dev/null 2>&1 || gh release create "$tag" dist/* \
             --target "$GITHUB_SHA" \
             --title "Build ${{ github.run_number }} (esp-thread-br ${UPSTREAM:0:8})" \
             --notes "Espressif code: https://github.com/espressif/esp-thread-br/commit/$UPSTREAM
