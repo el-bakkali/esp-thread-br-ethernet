@@ -18,6 +18,10 @@ You do not need to choose a network name, key, channel or PAN ID: the board has 
 ## Add a Matter device
 
 1. Add the **Matter** integration if Home Assistant does not have it yet.
+
+   Home Assistant in **Docker** also needs a Matter Server container on a Linux computer. Docker Desktop on
+   Windows or macOS will not work. See the
+   [Matter Server Docker guide](https://github.com/matter-js/matterjs-server/blob/main/docs/docker.md).
 2. In the Home Assistant app on your phone, add a device, choose Matter and scan the code on the device.
 
 Keep the phone near the device while adding it.
