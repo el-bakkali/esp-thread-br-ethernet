@@ -9,8 +9,8 @@ with its web page unchanged. Their code is not copied or edited here: the build 
 [sdkconfig.ethernet](sdkconfig.ethernet). Espressif's own browser firmware connects over Wi-Fi only.
 
 > **Status:** tested on one board (16 MB flash): it installs from the browser, connects over Ethernet,
-> serves the web page and keeps its Thread network after a restart. Home Assistant and Matter devices
-> are **not yet tested**.
+> serves the web page, keeps its Thread network after a restart and works with Home Assistant, where it
+> joined an existing Apple Thread network. Matter devices are **not yet tested**.
 
 ## What you need
 
