@@ -11,7 +11,7 @@
 
 1. Open the [install page](https://el-bakkali.github.io/esp-thread-br-ethernet/) in Chrome or Edge.
 2. Connect the **USB2** port (ESP32-S3) to your computer.
-3. Press **Install** and pick the board's port.
+3. Press **Install**, pick the board's port, then choose to install in the window that opens.
 4. For a first install, tick **Erase device**.
 5. Wait until it says the install is complete. Press the ESP32-S3 **Reset** button if nothing happens.
 
