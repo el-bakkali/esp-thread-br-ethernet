@@ -14,7 +14,7 @@ with its web page unchanged. Their code is not copied or edited here: the build 
 
 ## What you need
 
-- ESP Thread Border Router board with 8 MB flash, plus the Sub-Ethernet add-on
+- ESP Thread Border Router board with at least 8 MB flash, plus the Sub-Ethernet add-on
 - USB-C data cable, and a computer with Chrome or Edge
 - Network cable to your router
 - Home Assistant, and a phone with the Home Assistant app
