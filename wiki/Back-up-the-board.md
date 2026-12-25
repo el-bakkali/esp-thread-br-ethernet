@@ -16,7 +16,7 @@ A backup lets you put the board back exactly as it was. Skip this page if you kn
    python -m esptool --port COM5 flash-id
    ```
 
-   It must say **8MB**. This firmware does not fit boards with 4 MB.
+   It must say **8MB** or more. This firmware does not fit boards with 4 MB.
 
 5. Save a copy of everything on the board:
 

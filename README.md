@@ -8,7 +8,9 @@ It is Espressif's [esp-thread-br](https://github.com/espressif/esp-thread-br) `b
 with its web page unchanged. Their code is not copied or edited here: the build downloads it and adds
 [sdkconfig.ethernet](sdkconfig.ethernet). Espressif's own browser firmware connects over Wi-Fi only.
 
-> **Status:** builds with ESP-IDF 6.1.1, **not yet tested on a board.**
+> **Status:** tested on one board (16 MB flash): it installs from the browser, connects over Ethernet,
+> serves the web page and keeps its Thread network after a restart. Home Assistant and Matter devices
+> are **not yet tested**.
 
 ## What you need
 
