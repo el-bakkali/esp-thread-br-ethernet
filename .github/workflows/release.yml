@@ -69,9 +69,6 @@ jobs:
   publish:
     needs: [check, build]
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -93,8 +90,22 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  # A separate job: deploying straight after the upload can fail to find the files
+  # (actions/deploy-pages#458), and this way it can be re-run on its own.
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
       - id: pages
         uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
       - name: Record the released Espressif version
         run: |
           if ! git diff --quiet upstream.json; then
