@@ -80,12 +80,25 @@ jobs:
           UPSTREAM: ${{ needs.check.outputs.upstream }}
         run: |
           tag="build-${{ github.run_number }}-${UPSTREAM:0:8}"
-          gh release view "$tag" > /dev/null 2>&1 || gh release create "$tag" dist/* \
+          if gh release view "$tag" > /dev/null 2>&1; then exit 0; fi
+          {
+            echo "Espressif code: https://github.com/espressif/esp-thread-br/commit/$UPSTREAM"
+            echo "Built automatically. A new build is untested until someone installs it."
+            echo "thread-br-ethernet-full.bin erases all settings. To keep your Thread network, update from the install page."
+            # Compare with the newest release built from different Espressif code.
+            previous=$(gh release list --limit 100 --json tagName --jq '.[].tagName' |
+              grep -v -- "-${UPSTREAM:0:8}\$" | head -n 1 | sed 's/.*-//')
+            if [ -n "$previous" ]; then
+              printf "\n## Changes in Espressif's code since %s\n\n" "$previous"
+              gh api "repos/espressif/esp-thread-br/compare/$previous...$UPSTREAM" \
+                --jq '.commits[] | select(.parents | length == 1) | "- " + (.commit.message | split("\n")[0])'
+              printf '\nFull comparison: https://github.com/espressif/esp-thread-br/compare/%s...%s\n' "$previous" "${UPSTREAM:0:8}"
+            fi
+          } > notes.md
+          gh release create "$tag" dist/* \
             --target "$GITHUB_SHA" \
             --title "Build ${{ github.run_number }} (esp-thread-br ${UPSTREAM:0:8})" \
-            --notes "Espressif code: https://github.com/espressif/esp-thread-br/commit/$UPSTREAM
-          Built automatically. A new build is untested until someone installs it.
-          thread-br-ethernet-full.bin erases all settings. To keep your Thread network, update from the install page."
+            --notes-file notes.md
       - run: cp dist/* site/
       - uses: actions/upload-pages-artifact@v3
         with:
