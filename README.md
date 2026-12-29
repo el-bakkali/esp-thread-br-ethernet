@@ -12,6 +12,14 @@ with its web page unchanged. Their code is not copied or edited here: the build 
 > serves the web page, keeps its Thread network after a restart and works with Home Assistant, where it
 > joined an existing Apple Thread network. Matter devices are **not yet tested**.
 
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/086b52ec-18d4-4bbe-80cc-8d0c3ff8cae5"
+    alt="Annotated circuit board"
+    width="500"
+  >
+</p>
+
 ## What you need
 
 - ESP Thread Border Router board with at least 8 MB flash, plus the Sub-Ethernet add-on
